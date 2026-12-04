@@ -1,0 +1,603 @@
+<!DOCTYPE html> 
+<html> 
+<head> 
+<meta charset="UTF-8"> 
+<meta name="viewport" content="width=device-width, initial-scale=1.0"> 
+<title>Roman Radkovič Collective</title> 
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&display=swap" rel="stylesheet">
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: "DM Sans", sans-serif;
+  color: #333;
+  margin: 0;
+}
+
+.animace_kun {
+  display: block;
+  margin: 10px auto 0;     
+  width: 100px;
+  max-width: 80%;          
+  height: auto;
+}
+
+.podnadpis {
+  font-size: 20px;
+  text-align: center;
+  margin: 10px 0 0;
+}
+
+.heading {
+  font-size: 70px;
+  text-align: center;
+  margin: 10px 0 20px;
+}
+
+.paragraph {
+  font-size: 20px;
+  text-align: center;
+  padding-left: 1cm;       
+  padding-right: 1cm;      
+  margin-top: 40px;
+  margin-bottom: 20px;
+}
+
+footer p {
+  text-align: center;
+}
+
+
+/* ===== TV + REMOTE PLAYER (YouTube) ===== */
+.tvp {
+  position: relative;
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  overflow: hidden;
+  aspect-ratio: 1981 / 1354;          /* same ratio as monitor_video_pc_transparent.png */
+}
+/* the drawing lies on top, only its transparent window lets the player show through */
+.tvp-art {
+  position: absolute;
+  left: 0; top: 0;
+  width: 100%; height: 100%;
+  z-index: 2;
+  pointer-events: none;
+}
+/* the player box sits exactly under the transparent window (960 x 540 px at x 435, y 175 of the image) */
+.tvp-win {
+  position: absolute;
+  z-index: 1;
+  left: 21.959%; top: 12.924%; width: 48.46%;
+  aspect-ratio: 16 / 9;
+  background: #000;
+  box-shadow: 0 0 0 2px #000;
+}
+.tvp-win iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%; height: 100%;
+  border: 0;
+}
+/* preview picture with a play button: nothing from YouTube is loaded until it is clicked */
+.tvp-facade {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%; height: 100%;
+  padding: 0;
+  border: 0;
+  cursor: pointer;
+  background: #111 center / cover no-repeat;
+  color: #fff;
+  font: inherit;
+}
+.tvp-facade::after {
+  content: "";
+  position: absolute;
+  left: 50%; top: 50%;
+  width: 0; height: 0;
+  margin: -18px 0 0 -12px;
+  border-style: solid;
+  border-width: 18px 0 18px 30px;
+  border-color: transparent transparent transparent rgba(255, 255, 255, .9);
+}
+.tvp-ftitle {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  padding: 8px 12px;
+  text-align: left;
+  font-size: clamp(11px, 1.6vw, 16px);
+  background: rgba(0, 0, 0, .55);
+}
+.tvp-note {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  margin: 0;
+  padding: 12px;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  color: #fff;
+  background: #111;
+  font-size: clamp(12px, 2vw, 18px);
+}
+.tvp-note.on { display: flex; }
+.tvp-static {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  width: 100%; height: 100%;
+  display: none;
+  pointer-events: none;
+  image-rendering: pixelated;
+}
+.tvp-close {
+  position: absolute;
+  top: 2px; right: 6px;
+  z-index: 4;
+  display: none;
+  width: 44px; height: 44px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, .6);
+  color: #fff;
+  font-size: 24px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+/* fullscreen of the player box */
+.tvp-win:fullscreen { width: 100%; height: 100%; aspect-ratio: auto; box-shadow: none; }
+.tvp-win:-webkit-full-screen { width: 100%; height: 100%; aspect-ratio: auto; box-shadow: none; }
+/* fallback where the browser can't fullscreen a div (iPhone): a strip at the top keeps the close button off the YouTube controls */
+.tvp-win.pseudo { position: fixed; inset: 0; width: auto; aspect-ratio: auto; z-index: 9999; box-shadow: none; }
+.tvp-win.pseudo iframe { top: 48px; height: calc(100% - 48px); }
+.tvp-win.pseudo .tvp-close { display: block; }
+
+/* invisible click areas laid over the drawn remote */
+.tvp-remote {
+  position: absolute;
+  left: 0; top: 0;
+  width: 100%; height: 100%;
+  z-index: 3;
+  pointer-events: none;
+}
+.tvp-remote-mob { display: none; }
+.tvp-hit { fill: transparent; pointer-events: all; cursor: pointer; transition: fill .15s; outline: none; -webkit-tap-highlight-color: transparent; }
+.tvp-hit:hover { fill: rgba(255, 190, 0, .28); }
+.tvp-hit:focus-visible { stroke: #e03c00; stroke-width: 6; }
+.tvp-hit.on { fill: rgba(255, 190, 0, .38); }
+
+/* phones and small tablets: the other drawing, cropped at the sides so the window is nearly as wide as the screen */
+@media (max-width: 999px) {
+  .tvp { max-width: 640px; aspect-ratio: 970 / 1425; }
+  .tvp-art { left: -31.443%; width: 158.763%; }
+  .tvp-win { left: 0.515%; top: 15.439%; width: 99.072%; }
+  .tvp-remote-pc { display: none; }
+  .tvp-remote-mob { display: block; }
+}
+
+
+/* ===== GALLERY ===== */
+.gal {
+  --gap: 14px;                  /* space between neighbouring photos: make it smaller or bigger */
+  position: relative;
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto 40px;
+  background: #fff;
+  outline: none;
+}
+.gal-view {
+  position: relative;
+  width: 100%;
+  height: min(56.25vw, 70vh, 675px);
+  overflow: hidden;
+  touch-action: pan-y;
+}
+.gal-track {
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  display: flex;
+  gap: var(--gap);
+  transition: transform .45s ease;   /* the script sets the position (transform) so the current photo is centered */
+}
+.gal-track.no-anim { transition: none; }
+.gal-slide {
+  flex: 0 0 auto;               /* each slide is exactly as wide as its photo, no empty space around it */
+  height: 100%;
+  opacity: .35;
+  transition: opacity .3s;
+  cursor: pointer;
+}
+.gal-slide.cur { opacity: 1; cursor: zoom-in; }
+.gal-slide img {
+  display: block;
+  height: 100%;
+  width: auto;
+  max-width: 100%;
+  aspect-ratio: auto 3 / 2;     /* reserves space until the photo has loaded */
+  object-fit: contain;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+.gal-arrow {
+  position: absolute;
+  top: 50%;
+  width: 46px; height: 46px;
+  margin-top: -23px;
+  padding: 0;
+  display: flex; align-items: center; justify-content: center;
+  border: 2px solid #333;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .9);
+  color: #333;
+  cursor: pointer;
+  z-index: 2;
+}
+.gal-arrow:hover { background: #fff; }
+.gal-arrow:focus-visible { outline: 3px solid #e03c00; outline-offset: 2px; }
+.gal-arrow svg { width: 24px; height: 24px; }
+.gal-prev { left: 8px; }
+.gal-next { right: 8px; }
+.gal-count { text-align: center; font-size: 16px; margin-top: 8px; }
+
+/* fullscreen slideshow (the "gal-full" class is added by the script): one photo per screen */
+.gal-full { --gap: 0px; max-width: none; margin: 0; background: #000; display: flex; flex-direction: column; }
+.gal-full .gal-view { flex: 1; height: auto; }
+.gal-full .gal-slide { flex: 0 0 100%; }
+.gal-full .gal-slide img { width: 100%; }
+.gal-full .gal-slide.cur { cursor: zoom-out; }
+.gal-full .gal-arrow { background: rgba(0, 0, 0, .5); color: #fff; border-color: #fff; }
+.gal-full .gal-count { position: absolute; left: 0; right: 0; bottom: 14px; margin: 0; color: #fff; text-shadow: 0 0 4px #000; pointer-events: none; }
+.gal-pseudo { position: fixed; inset: 0; z-index: 9999; width: 100%; height: 100%; }  /* fallback where the browser can't fullscreen a div (iPhone) */
+</style>
+</head>
+
+<body>
+
+<!-- mediální výstupy -->
+
+<header>
+  <p style="text-align:left;font-size: 20px;padding-left: 1cm;"><a href="index.html">>>>Zpět</a></p>
+</header>
+
+<img class="animace_kun" src="animated/pixelated_kun_gif_1.webp" alt="pixelatedkun">
+
+<h1 class="heading">Koncerty & Mediální výstupy</h1>
+
+
+<div class="tvp">
+
+  <picture>
+    <source media="(max-width: 999px)" srcset="monitor_video_mobile_transparent2.png">
+    <img class="tvp-art" src="monitor_video_pc_transparent.png" alt="Nakreslený monitor a ruka s ovladačem">
+  </picture>
+
+  <div class="tvp-win" id="ytBox">
+    <div id="ytPlayer"></div>
+    <button class="tvp-facade" id="ytFacade" type="button" aria-label="Přehrát video"><span class="tvp-ftitle" id="ytTitle"></span></button>
+    <p class="tvp-note" id="ytNote" role="status"></p>
+    <canvas class="tvp-static" id="ytStatic" width="160" height="90"></canvas>
+    <button class="tvp-close" id="ytClose" type="button" aria-label="Zavřít celou obrazovku">&times;</button>
+  </div>
+
+  <!-- click areas for the PC drawing (coordinates in pixels of monitor_video_pc_transparent.png) -->
+  <svg class="tvp-remote tvp-remote-pc" viewBox="0 0 1981 1354">
+    <polygon class="tvp-hit" data-ch="0" tabindex="0" role="button" aria-label="Video 1" points="1687,744 1720,788 1711,822 1527,884 1504,875 1485,806 1577,768 1624,753"/>
+    <polygon class="tvp-hit" data-ch="1" tabindex="0" role="button" aria-label="Video 2" points="1556,900 1628,867 1723,839 1743,869 1753,928 1723,945 1588,1000 1555,977"/>
+    <polygon class="tvp-hit" data-ch="2" tabindex="0" role="button" aria-label="Video 3" points="1807,1036 1621,1101 1597,1083 1589,1046 1615,1019 1677,990 1772,950 1794,995"/>
+    <circle class="tvp-hit" data-act="play"  cx="1674" cy="1175" r="38" tabindex="0" role="button" aria-label="Přehrát"/>
+    <circle class="tvp-hit" data-act="pause" cx="1751" cy="1148" r="38" tabindex="0" role="button" aria-label="Pozastavit"/>
+    <circle class="tvp-hit" data-act="full"  cx="1829" cy="1128" r="38" tabindex="0" role="button" aria-label="Celá obrazovka"/>
+  </svg>
+
+  <!-- click areas for the phone drawing (coordinates in pixels of monitor_video_mobile_transparent2.png, cropped to x 305 to 1275) -->
+  <svg class="tvp-remote tvp-remote-mob" viewBox="305 0 970 1425">
+    <rect class="tvp-hit" data-ch="0" x="310" y="810" width="329" height="165" rx="24" tabindex="0" role="button" aria-label="Video 1"/>
+    <rect class="tvp-hit" data-ch="1" x="660" y="815" width="300" height="161" rx="24" tabindex="0" role="button" aria-label="Video 2"/>
+    <rect class="tvp-hit" data-ch="2" x="985" y="817" width="288" height="147" rx="24" tabindex="0" role="button" aria-label="Video 3"/>
+    <circle class="tvp-hit" data-act="play"  cx="408"  cy="1120" r="80" tabindex="0" role="button" aria-label="Přehrát"/>
+    <circle class="tvp-hit" data-act="pause" cx="790"  cy="1131" r="78" tabindex="0" role="button" aria-label="Pozastavit"/>
+    <circle class="tvp-hit" data-act="full"  cx="1180" cy="1132" r="78" tabindex="0" role="button" aria-label="Celá obrazovka"/>
+  </svg>
+</div>
+
+<p class="paragraph">Sonitus night (Punctum, 6. 10. 2018),<br>Záznamy z RRC koncertu (2019),<br> a Náš Venkov (ČT, 2019)</p>
+
+<h1 class="heading">Galerie</h1>
+
+<!-- gallery: the photos are listed in the second <script> at the bottom of the page -->
+<div class="gal" id="gal" tabindex="0" role="region" aria-roledescription="carousel" aria-label="Galerie">
+  <div class="gal-view">
+    <div class="gal-track" id="galTrack"></div>
+    <button class="gal-arrow gal-prev" id="galPrev" aria-label="Previous photo"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <button class="gal-arrow gal-next" id="galNext" aria-label="Next photo"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  </div>
+  <div class="gal-count" id="galCount"></div>
+</div>
+
+<footer>
+  <p>Roman Radkovič Collective — 2026
+  <br><a href="https://www.facebook.com/RomanRadkovicCollective/">Facebook</a> /
+  <a href="https://romanradkovicollective.bandcamp.com/album/televize">Bandcamp</a> /
+  <a href="https://www.instagram.com/romanradkoviccollective/">Instagram</a> 
+  </p>
+</footer>
+
+<!-- ===================== VIDEO PLAYER SCRIPT (YouTube) ===================== -->
+<script>
+(function () {
+
+  /* ==========================================================================
+     >>>>>>>>>>   EDIT HERE: YOUR 3 VIDEOS ON YOUTUBE   <<<<<<<<<<
+
+     id    = the 11 characters after "v=" in the video address,
+             e.g. youtube.com/watch?v=dQw4w9WgXcQ  ->  "dQw4w9WgXcQ"
+             (a public or unlisted video both work). Empty = "not uploaded yet".
+     title = text on the preview picture
+     thumb = optional preview picture in your project, e.g. "thumbs/sonitus-night.jpg"
+             (a screenshot of the video, 1280 x 720 px). Empty = dark background.
+     ========================================================================== */
+  var CHANNELS = [
+    { id: "W_7G2MWujpE", title: "Sonitus night (Punctum, 6. 10. 2018)", thumb: "" },
+    { id: "Or-OBsFUWU8", title: "Záznamy z RRC koncertu (2019)",        thumb: "" },
+    { id: "BIZ984GR5rg", title: "Náš venkov (ČT, 2019)",                thumb: "" }
+  ];
+
+  var STATIC_MS = 350;   // length of the TV noise when switching video, in milliseconds; 0 = off
+  /* ========================  END OF THE PART TO EDIT  ======================== */
+
+
+  var box    = document.getElementById("ytBox");
+  var facade = document.getElementById("ytFacade");
+  var ftitle = document.getElementById("ytTitle");
+  var note   = document.getElementById("ytNote");
+  var cv     = document.getElementById("ytStatic");
+  var ctx    = cv.getContext("2d");
+  var closeB = document.getElementById("ytClose");
+  var hits   = document.querySelectorAll(".tvp-hit");
+
+  var yt = null, ready = false, wantId = null, cur = 0, apiLoading = false, waiting = [];
+
+  function validId(id) { return /^[\w-]{11}$/.test(id || ""); }
+
+  function mark(i) {                                   // highlights the pressed channel button
+    hits.forEach(function (h) {
+      if (h.dataset.ch !== undefined) h.classList.toggle("on", +h.dataset.ch === i);
+    });
+  }
+  function renderFacade(i) {
+    var c = CHANNELS[i];
+    ftitle.textContent = c.title || "";
+    facade.style.backgroundImage = c.thumb ? 'url("' + c.thumb + '")' : "none";
+  }
+  function showStatic(ms) {                            // short TV noise over the screen
+    if (!ms) return;
+    var end = performance.now() + ms;
+    cv.style.display = "block";
+    (function frame() {
+      var d = ctx.createImageData(160, 90);
+      for (var p = 0; p < d.data.length; p += 4) { var n = Math.random() * 255; d.data[p] = d.data[p+1] = d.data[p+2] = n; d.data[p+3] = 255; }
+      ctx.putImageData(d, 0, 0);
+      if (performance.now() < end) requestAnimationFrame(frame); else cv.style.display = "none";
+    })();
+  }
+
+  /* YouTube is loaded only after the first click, not when the page opens */
+  function loadApi(cb) {
+    if (window.YT && YT.Player) { cb(); return; }
+    waiting.push(cb);
+    if (apiLoading) return;
+    apiLoading = true;
+    window.onYouTubeIframeAPIReady = function () { waiting.splice(0).forEach(function (f) { f(); }); };
+    var s = document.createElement("script");
+    s.src = "https://www.youtube.com/iframe_api";
+    document.head.appendChild(s);
+  }
+  function startVideo(id) {
+    wantId = id;
+    loadApi(function () {
+      if (!yt) {
+        yt = new YT.Player("ytPlayer", {
+          host: "https://www.youtube-nocookie.com",
+          videoId: id,
+          playerVars: { autoplay: 1, playsinline: 1, rel: 0 },
+          events: { onReady: function (e) {
+            ready = true;
+            if (wantId !== id) e.target.loadVideoById(wantId); else e.target.playVideo();
+          } }
+        });
+      } else if (ready) {
+        yt.loadVideoById(id);
+      }
+    });
+  }
+
+  /* ---------- remote buttons ---------- */
+  function openChannel(i) {
+    cur = i; mark(i); renderFacade(i); showStatic(STATIC_MS);
+    var c = CHANNELS[i];
+    if (!validId(c.id)) {
+      note.textContent = "Video zatím není nahrané.";
+      note.classList.add("on");
+      return;
+    }
+    note.classList.remove("on");
+    facade.style.display = "none";
+    startVideo(c.id);
+  }
+  function doPlay()  { if (yt && ready) yt.playVideo();  else openChannel(cur); }
+  function doPause() { if (yt && ready) yt.pauseVideo(); }
+  function toggleFS() {
+    if (box.classList.contains("pseudo")) { box.classList.remove("pseudo"); return; }
+    if (document.fullscreenElement || document.webkitFullscreenElement) {
+      (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+      return;
+    }
+    var req = box.requestFullscreen || box.webkitRequestFullscreen;
+    if (!req) { box.classList.add("pseudo"); return; }
+    try {
+      var p = req.call(box);
+      if (p && p.catch) p.catch(function () { box.classList.add("pseudo"); });
+    } catch (e) { box.classList.add("pseudo"); }
+  }
+
+  hits.forEach(function (h) {
+    function run() {
+      if (h.dataset.ch !== undefined) openChannel(+h.dataset.ch);
+      else if (h.dataset.act === "play") doPlay();
+      else if (h.dataset.act === "pause") doPause();
+      else toggleFS();
+    }
+    h.addEventListener("click", run);
+    h.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); run(); } });
+  });
+  facade.addEventListener("click", function () { openChannel(cur); });
+  closeB.addEventListener("click", function () { box.classList.remove("pseudo"); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") box.classList.remove("pseudo"); });
+
+  renderFacade(0);
+})();
+</script>
+
+<!-- ===================== GALLERY SCRIPT ===================== -->
+<script>
+(function () {
+
+  /* ==========================================================================
+     >>>>>>>>>>   EDIT HERE: LIST YOUR PHOTOS   <<<<<<<<<<
+
+     Put the file name of each photo between quotes, one per line, in the order
+     you want them shown. Add or remove lines freely (mind the commas).
+     A photo whose file can't be found shows a grey "not found" box with its name.
+     ========================================================================== */
+  var PHOTOS = [
+    "press-foto/pic-3489.jpg",
+    "press-foto/pic-3514.jpg",
+    "press-foto/pic-3542.jpg",
+    "press-foto/pic-3526.jpg",
+    "press-foto/pic-3495.jpg",
+  ];
+  /* ========================  END OF THE PART TO EDIT  ======================== */
+
+  var gal = document.getElementById("gal");
+  var view = gal.querySelector(".gal-view");
+  var track = document.getElementById("galTrack");
+  var count = document.getElementById("galCount");
+  var slides = [], cur = 0, lastSwipe = 0, sx = null;
+
+  if (!PHOTOS.length) { gal.style.display = "none"; return; }
+
+  function placeholder(name) {
+    var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000"><rect width="100%" height="100%" fill="#ddd"/>' +
+      '<text x="50%" y="50%" font-family="sans-serif" font-size="48" fill="#666" text-anchor="middle">' +
+      name.replace(/&/g, "&amp;").replace(/</g, "&lt;") + ' not found</text></svg>';
+    return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+  }
+
+  /* moves the strip of photos so the current photo sits exactly in the middle.
+     animate = false: jump without the sliding effect (used on load and resize) */
+  function layout(animate) {
+    var s = slides[cur];
+    if (!s) return;
+    var vw = view.clientWidth;
+    slides.forEach(function (sl) { sl.style.maxWidth = vw + "px"; });   // a photo is never wider than the gallery
+    if (!animate) track.classList.add("no-anim");
+    track.style.transform = "translateX(" + Math.round((vw - s.offsetWidth) / 2 - s.offsetLeft) + "px)";
+    if (!animate) { void track.offsetWidth; track.classList.remove("no-anim"); }
+  }
+
+  PHOTOS.forEach(function (src, i) {
+    var s = document.createElement("div");
+    s.className = "gal-slide"; s.dataset.i = i;
+    var im = new Image();
+    im.alt = "Foto " + (i + 1); im.draggable = false;
+    if (i > 1) im.loading = "lazy";
+    im.onload = function () { layout(false); };          // a photo changed its size when it loaded: re-center
+    im.onerror = function () { im.onerror = null; im.src = placeholder(src); };
+    im.src = src;
+    s.appendChild(im); track.appendChild(s); slides.push(s);
+  });
+
+  function show(i, animate) {
+    var n = slides.length;
+    cur = (i + n) % n;                                  // loops around at both ends
+    slides.forEach(function (s, k) { s.classList.toggle("cur", k === cur); });
+    count.textContent = (cur + 1) + " / " + n;
+    layout(animate !== false);
+  }
+  function next() { show(cur + 1); }
+  function prev() { show(cur - 1); }
+  show(0, false);
+  window.addEventListener("resize", function () { layout(false); });
+
+  /* ---------- fullscreen ---------- */
+  function realFS() { return (document.fullscreenElement || document.webkitFullscreenElement) === gal; }
+  function isFS() { return realFS() || gal.classList.contains("gal-pseudo"); }
+  function syncFS() {
+    gal.classList.toggle("gal-full", isFS());
+    layout(false);
+    requestAnimationFrame(function () { layout(false); });   // once more after the browser has finished resizing
+  }
+  function enterFS() {
+    try {
+      var p;
+      if (gal.requestFullscreen) p = gal.requestFullscreen();
+      else if (gal.webkitRequestFullscreen) gal.webkitRequestFullscreen();
+      else { gal.classList.add("gal-pseudo"); syncFS(); }
+      if (p && p.catch) p.catch(function () {});
+    } catch (e) {}
+  }
+  function exitFS() {
+    try {
+      if (gal.classList.contains("gal-pseudo")) { gal.classList.remove("gal-pseudo"); syncFS(); }
+      else (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+    } catch (e) {}
+  }
+  document.addEventListener("fullscreenchange", syncFS);
+  document.addEventListener("webkitfullscreenchange", syncFS);
+
+  /* ---------- clicks, arrows, swipe, keyboard ---------- */
+  track.addEventListener("click", function (e) {
+    if (Date.now() - lastSwipe < 350) return;           // ignore the click that ends a swipe
+    var s = e.target.closest(".gal-slide");
+    if (!s) return;
+    var k = +s.dataset.i;
+    if (k === cur) { isFS() ? exitFS() : enterFS(); }   // click the photo itself = fullscreen on / off
+    else if (k === cur + 1) next();                     // click the photo on the right = forward
+    else if (k === cur - 1) prev();                     // click the photo on the left = back
+    else show(k);
+  });
+  document.getElementById("galPrev").addEventListener("click", prev);
+  document.getElementById("galNext").addEventListener("click", next);
+
+  view.addEventListener("pointerdown", function (e) { sx = e.clientX; });
+  view.addEventListener("pointerup", function (e) {
+    if (sx === null) return;
+    var dx = e.clientX - sx; sx = null;
+    if (Math.abs(dx) > 50) { lastSwipe = Date.now(); dx < 0 ? next() : prev(); }
+  });
+  view.addEventListener("pointercancel", function () { sx = null; });
+
+  document.addEventListener("keydown", function (e) {
+    if (!(isFS() || gal.contains(document.activeElement))) return;
+    if (e.key === "ArrowRight") { e.preventDefault(); next(); }
+    else if (e.key === "ArrowLeft") { e.preventDefault(); prev(); }
+    else if (e.key === "Escape" && gal.classList.contains("gal-pseudo")) exitFS();
+  });
+})();
+</script>
+
+</body>
+</html>

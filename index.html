@@ -1,0 +1,238 @@
+<!DOCTYPE html> 
+<html> 
+<head> 
+<meta charset="UTF-8"> 
+<meta name="viewport" content="width=device-width, initial-scale=1.0"> 
+<title>Roman Radkovič Collective</title> 
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&display=swap" rel="stylesheet">
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: "DM Sans", sans-serif;
+  color: #333;
+  margin: 0;
+  min-height: 100vh;      /* fallback */
+  min-height: 100dvh;     /* better on mobile browsers */
+  display: flex;
+  flex-direction: column;
+}
+
+main {
+  flex: 1;                /* takes all free space, pushing the footer down */
+  display: flex;
+  flex-direction: column;
+}
+
+.heading {
+  font-size: 70px;
+  text-align: center;
+  margin-top: 40px;
+  margin-bottom: 20px;
+}
+
+.paragraph {
+  font-size: 25px;
+  text-align: center;
+  margin-top: 20px;
+  margin-bottom: 20px;
+}
+
+/*https://www.w3schools.com/howto/tryit.asp?filename=tryhow_css_images_side_by_side_resp
+https://www.thiscodeworks.com/a-complete-guide-to-flexbox-or-css-tricks-css-tricks-css/6474778f0728060013ee7cef */
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.column {
+  width: 20%;
+  padding: 5px;
+}
+
+/* Desktop only: horses are placed freely inside the row (between title and paragraph) */
+@media screen and (min-width: 801px) {
+  .row {
+    position: relative;
+    display: block;
+    flex: 1;                /* stage fills all space between title and paragraph */
+    min-height: 320px;      /* never get smaller than this */
+  }
+
+  .column {
+    position: absolute;
+    left: var(--x);
+    top: var(--y);
+    width: var(--w);
+  }
+}
+
+/*https://codepen.io/QDeltaE/pen/VWGYOB */
+.kun {
+  position: relative;
+  display: block;
+}
+
+.kun img {
+  width: 100%;
+  display: block;
+}
+
+.kun .static {
+  position: absolute;
+  top: 0;
+  left: 0;
+  background: white;
+  transition: opacity 0.2s;
+}
+
+.kun:hover .static {
+  opacity: 0;
+}
+
+/*https://www.w3schools.com/howto/tryit.asp?filename=tryhow_css_images_side_by_side_resp */
+@media screen and (max-width: 800px) {
+  .column { width: 33.33%; }
+}
+
+@media screen and (max-width: 500px) {
+  .column { width: 100%; }
+}
+
+footer {
+  padding: 1.5rem 0;      /* replaces the spacing the <br>s were giving */
+}
+
+footer p {
+  text-align: center;
+  margin: 0;
+}
+</style>
+</head>
+
+<body>
+
+<main>
+  <h1 class="heading">Roman Radkovič Collective</h1>
+
+  <!-- KONĚ MENU SEM -->
+  <div class="row">
+    <div class="column">
+      <a class="kun" href="media.html" title="Video">
+        <img class="active" src="animated/pixelated_kun_gif_1.webp" alt="">
+        <img class="static" src="stills/pixelated_kun_jpg_1.jpg" alt="Video">
+      </a>
+    </div>
+    <div class="column">
+      <a class="kun" href="o-nas.html" title="O nás">
+        <img class="active" src="animated/kolorovany_kun_gif_1.webp" alt="">
+        <img class="static" src="stills/kolorovany_kun_jpg_1.jpg" alt="O nás">
+      </a>
+    </div>
+    <div class="column">
+      <a class="kun" href="hudba.html" title="Hudba">
+        <img class="active" src="animated/blender_kun_gif_1.webp" alt="">
+        <img class="static" src="stills/blender_kun_jpg_1.jpg" alt="Hudba">
+      </a>
+    </div>
+    <div class="column">
+      <a class="kun" href="texty.html" title="Texty">
+        <img class="active" src="animated/doodle_kun_gif_1.webp" alt="">
+        <img class="static" src="stills/doodle_kun_jpg_1.jpg" alt="Texty">
+      </a>
+    </div>
+    <div class="column">
+      <a class="kun" href="kontakt.html" title="Kontakt">
+        <img class="active" src="animated/hobbyhorse_kun_gif_1.webp" alt="">
+        <img class="static" src="stills/hobbyhorse_kun_jpg_1.jpg" alt="Kontakt">
+      </a>
+    </div>
+  </div>
+
+  <p class="paragraph">Zpívej, dokud to jde, hlasivky máš dobrý, zpívej, a když tak si vezmi léky.</p>
+</main>
+
+<footer>
+  <p>Roman Radkovič Collective — 2026
+  <br><a href="https://www.facebook.com/RomanRadkovicCollective/">Facebook</a> /
+  <a href="https://romanradkovicollective.bandcamp.com/album/televize">Bandcamp</a> /
+  <a href="https://www.instagram.com/romanradkoviccollective/">Instagram</a> 
+  </p>
+</footer>
+
+<script>
+(function () {
+  // Phones and tablets use the stacked layout, nothing to scatter
+  if (window.matchMedia('(max-width: 800px)').matches) return;
+
+  const stage = document.querySelector('.row');
+  const horses = Array.from(stage.children);
+
+  function shuffle(arr) {                       // Fisher–Yates
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  }
+
+  shuffle(horses);
+
+  // Widths in % of the stage. Change these for more or less dramatic differences.
+  // Keep the sum below 100, the leftover is spread randomly as gaps.
+  const sizes = shuffle([11, 15, 19, 23, 27]);
+  const slack = 100 - sizes.reduce((a, b) => a + b, 0);
+
+  // Random gaps before, between and after the horses (they add up to the slack)
+  const rand = horses.map(() => Math.random());
+  rand.push(Math.random());
+  const randSum = rand.reduce((a, b) => a + b, 0);
+  const gaps = rand.map(r => (r / randSum) * slack);
+
+  const stageW = stage.offsetWidth;
+  const stageH = stage.offsetHeight;
+
+  let cursor = gaps[0];
+  horses.forEach((horse, i) => {
+    const w = sizes[i];
+    const x = cursor;
+    cursor += w + gaps[i + 1];
+
+    // Estimate height (images roughly square) so horses start inside the stage
+    const hPct = (w / 100) * stageW / stageH * 100;
+    const y = Math.random() * Math.max(0, 100 - hPct);
+
+    horse.style.setProperty('--w', w + '%');
+    horse.style.setProperty('--x', x + '%');
+    horse.style.setProperty('--y', y + '%');
+  });
+
+  // Once images are loaded, check real heights and fix any horse that sticks out
+  window.addEventListener('load', () => {
+    const sh = stage.offsetHeight;
+    horses.forEach(horse => {
+      let hh = horse.offsetHeight;
+
+      if (hh > sh) {                            // too tall for the stage: shrink
+        const w = parseFloat(horse.style.getPropertyValue('--w')) * (sh / hh);
+        horse.style.setProperty('--w', w + '%');
+        hh = horse.offsetHeight;
+      }
+
+      const top = parseFloat(horse.style.getPropertyValue('--y')) / 100 * sh;
+      if (top + hh > sh) {                      // sticks out at the bottom: move up
+        horse.style.setProperty('--y', Math.max(0, (sh - hh) / sh * 100) + '%');
+      }
+    });
+  });
+})();
+</script>
+
+</body>
+</html>

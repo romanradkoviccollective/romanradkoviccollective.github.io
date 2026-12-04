@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Roman Radkovič Collective</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&display=swap" rel="stylesheet">
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: "DM Sans", sans-serif;
+  color: #333;
+  margin: 0;
+  overflow-x: hidden;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;               /* page is a column: the footer is pushed to the very bottom */
+  flex-direction: column;
+}
+
+.animace_kun {
+  display: block;
+  margin: 10px auto 0;
+  width: 100px;
+  max-width: 80%;
+  height: auto;
+}
+
+.podnadpis {
+  font-size: 20px;
+  text-align: center;
+  margin: 10px 0 0;
+}
+
+.heading {
+  font-size: 70px;
+  text-align: center;
+  margin: 10px 0 20px;
+}
+
+.paragraph {
+  font-size: 20px;
+  text-align: center;
+  padding-left: 5cm;
+  padding-right: 5cm;
+  margin-top: 40px;
+  margin-bottom: 20px;
+}
+
+.paragraph2 {
+  font-size: 20px;
+  text-align: left;
+  padding-left: 5cm;
+  padding-right: 5cm;
+  margin-top: 40px;
+  margin-bottom: 20px;
+}
+
+.gramec_rrc {
+  max-width: 1200px;
+  width: 100%;
+  height: auto;
+}
+
+.center {
+  display: block;
+  margin: 0 auto;
+}
+
+/* ---------- header: back button left, refresh button right ---------- */
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 0 1cm;
+  font-size: 20px;
+}
+
+header p {
+  margin: 20px 0 0;
+}
+
+/* ---------- counter under the horse ---------- */
+.pocitadlo {
+  text-align: center;
+  font-size: 14px;
+  color: #999;             /* change the colour or size here */
+  margin: 8px 0 0;
+  min-height: 1.4em;       /* keeps the space reserved, so nothing jumps when the number appears */
+}
+
+/* ---------- the pieces of text ---------- */
+#texty {
+  width: min(1000px, 96%);
+  margin: 10px auto 40px;
+}
+
+.radek {
+  display: block;
+  width: 100%;
+  height: auto;
+  pointer-events: none;            /* not clickable, does nothing */
+  user-select: none;
+  -webkit-user-drag: none;
+  transform: translateX(var(--dx, 0)) rotate(var(--rot, 0deg));
+  animation: objev 0.5s ease both; /* a new line slides in and fades in */
+}
+
+.radek.mizi {
+  animation: zmiz 0.25s ease forwards;   /* an old line slides out and fades out */
+}
+
+@keyframes objev {
+  from {
+    opacity: 0;
+    transform: translateX(calc(var(--dx, 0%) - 20px)) rotate(var(--rot, 0deg));
+  }
+  to {
+    opacity: 1;
+    transform: translateX(var(--dx, 0)) rotate(var(--rot, 0deg));
+  }
+}
+
+@keyframes zmiz {
+  to {
+    opacity: 0;
+    transform: translateX(calc(var(--dx, 0%) + 20px)) rotate(var(--rot, 0deg));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .radek, .radek.mizi { animation: none; }
+}
+
+/* ---------- footer: at the very end of the page ---------- */
+footer {
+  margin-top: auto;                /* pushes the footer to the bottom when the page is short */
+  background: #fff;
+  border-top: 1px solid #f0f0f0;   /* very light grey line; use #fff to hide it completely */
+}
+
+footer p {
+  text-align: center;
+  margin: 0;
+  padding: 12px 10px;
+}
+</style>
+</head>
+
+<body>
+
+<!-- texty -->
+
+<header>
+  <p><a href="index.html" id="zpet">&lt;&lt;&lt;Zpět</a></p>
+  <p><a href="#" id="obnovit" role="button">Obnovit&gt;&gt;&gt;</a></p>
+</header>
+
+<img class="animace_kun" src="animated/doodle_kun_gif_1.webp" alt="doodlekun">
+
+<!-- counter: how many of the 66 pieces have been seen -->
+<p class="pocitadlo" id="pocitadlo" aria-live="polite"></p>
+
+<!-- the 10 random pieces of text are inserted here -->
+<div id="texty"></div>
+
+<noscript><p class="podnadpis">Pro zobrazení textů je potřeba JavaScript.</p></noscript>
+
+<footer>
+  <p>Roman Radkovič Collective — 2026
+  <br><a href="https://www.facebook.com/RomanRadkovicCollective/">Facebook</a> /
+  <a href="https://romanradkovicollective.bandcamp.com/album/televize">Bandcamp</a> /
+  <a href="https://www.instagram.com/romanradkoviccollective/">Instagram</a>
+  </p>
+</footer>
+
+<script>
+  var TOTAL       = 66;                // number of images: text-01.webp ... text-66.webp
+  var PER_PAGE    = 10;                // lines shown at once
+  var FOLDER      = 'texty/';          // folder with the webp files, next to this html file
+  var USE_DECK    = true;              // true  = every piece is shown once before any repeats (across refreshes)
+                                       // false = every refresh is a fully independent random draw (counter is hidden)
+  var SMOOTH_SWAP = true;              // true  = lines are swapped one by one with a fade
+                                       // false = everything is replaced at once
+  var KEY         = 'rrc_texty_deck';
+  var seen        = null;              // pieces seen in the current round, filled in by pick()
+  var busy        = false;             // blocks clicks on Obnovit while the swap is running
+
+  function allNumbers() {
+    var a = [];
+    for (var i = 1; i <= TOTAL; i++) a.push(i);
+    return a;
+  }
+
+  // Fisher-Yates shuffle (unbiased, unlike sort(() => Math.random() - 0.5))
+  function shuffle(a) {
+    a = a.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+
+  // returns 10 different numbers in random order
+  function pick() {
+    seen = null;
+    if (!USE_DECK) return shuffle(allNumbers()).slice(0, PER_PAGE);
+
+    var deck = [];
+    try { deck = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { deck = []; }
+    deck = deck.filter(function (n) { return Number.isInteger(n) && n >= 1 && n <= TOTAL; });
+
+    var chosen = deck.splice(0, PER_PAGE);
+    var wrapped = false;
+    if (chosen.length < PER_PAGE) {
+      // the leftovers were used up: a round is complete, a new one starts
+      wrapped = chosen.length > 0;
+      var rest = shuffle(allNumbers().filter(function (n) { return chosen.indexOf(n) === -1; }));
+      var need = PER_PAGE - chosen.length;
+      chosen = chosen.concat(rest.slice(0, need));
+      deck = rest.slice(need);
+    }
+    try { localStorage.setItem(KEY, JSON.stringify(deck)); } catch (e) {}
+
+    // pieces that are no longer in the deck have been seen; on the page that completes a round show the full number
+    seen = wrapped ? TOTAL : TOTAL - deck.length;
+    return shuffle(chosen);
+  }
+
+  // forgets what has been seen, so the counter starts from the beginning
+  function resetDeck() {
+    try { localStorage.removeItem(KEY); } catch (e) {}
+  }
+
+  function makeLine(n) {
+    var im = new Image();
+    im.src = FOLDER + 'text-' + (n < 10 ? '0' : '') + n + '.webp';
+    im.alt = 'Rukopisný řádek textu';
+    im.className = 'radek';
+    im.draggable = false;
+    // tiny random shift and tilt, like paper strips pasted by hand (set both to 0 for a straight stack)
+    im.style.setProperty('--dx',  (Math.random() * 2.4 - 1.2).toFixed(2) + '%');
+    im.style.setProperty('--rot', (Math.random() * 0.8 - 0.4).toFixed(2) + 'deg');
+    return im;
+  }
+
+  // resolves when the image is loaded (or after 3 s at the latest, so a missing file never blocks the page)
+  function loaded(im) {
+    return new Promise(function (resolve) {
+      if (im.complete) { resolve(); return; }
+      im.onload = im.onerror = resolve;
+      setTimeout(resolve, 3000);
+    });
+  }
+
+  function render() {
+    if (busy) return;
+    busy = true;
+
+    var box   = document.getElementById('texty');
+    var fresh = pick().map(makeLine);
+    var count = seen;
+
+    // first load everything in the background, then swap, so nothing pops in half-loaded
+    Promise.all(fresh.map(loaded)).then(function () {
+      document.getElementById('pocitadlo').textContent = (count === null) ? '' : count + ' / ' + TOTAL;
+
+      var old = box.querySelectorAll('.radek');
+
+      // first visit (or smooth swap switched off): lines appear one after another
+      if (!old.length || !SMOOTH_SWAP) {
+        box.innerHTML = '';
+        fresh.forEach(function (im, i) {
+          im.style.animationDelay = (i * 90) + 'ms';
+          box.appendChild(im);
+        });
+        busy = false;
+        return;
+      }
+
+      // refresh: line by line, the old one fades out, the new one fades in at the same spot
+      fresh.forEach(function (im, i) {
+        var o = old[i];
+        if (!o) { box.appendChild(im); return; }
+        setTimeout(function () {
+          o.style.animationDelay = '0ms';
+          o.classList.add('mizi');
+          setTimeout(function () { box.replaceChild(im, o); }, 250);
+        }, i * 50);
+      });
+      setTimeout(function () { busy = false; }, (fresh.length - 1) * 50 + 250 + 500);
+    });
+  }
+
+  document.getElementById('obnovit').addEventListener('click', function (e) {
+    e.preventDefault();
+    render();
+  });
+
+  // going back to the main page resets the counter
+  document.getElementById('zpet').addEventListener('click', resetDeck);
+
+  render();
+</script>
+
+</body>
+</html>
