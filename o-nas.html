@@ -148,7 +148,7 @@ footer p {
 .gal-pseudo { position: fixed; inset: 0; z-index: 9999; width: 100%; height: 100%; }  /* fallback where the browser can't fullscreen a div (iPhone) */
 
 </style>
-</head>
+<script src="js/content.js"></script></head>
 
 <body>
 
@@ -163,7 +163,7 @@ footer p {
 
 <h1 class="heading">O nás</h1>
 
-<p class="paragraph2">
+<p class="paragraph2" data-c="onas.intro" data-trail="2">
 Měl jsem svoji kapelu. Měl jsem 150 kapel.
   Stálo to hodně peněz.
   Kupoval jsem bubny, zvučení.
@@ -184,7 +184,7 @@ Měl jsem svoji kapelu. Měl jsem 150 kapel.
 </div>
 
 
-<p class="paragraph">
+<p class="paragraph" data-c="onas.body" data-mode="rich">
 &emsp;Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.
  Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.
   Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur
@@ -237,7 +237,7 @@ var PHOTOS = [
 ];
   /* ========================  END OF THE PART TO EDIT  ======================== */
 
-  var gal = document.getElementById("gal");
+  if (window.RRC && RRC.content.onas && RRC.content.onas.photos) { PHOTOS = RRC.photos(RRC.content.onas.photos); } var gal = document.getElementById("gal");
   var view = gal.querySelector(".gal-view");
   var track = document.getElementById("galTrack");
   var count = document.getElementById("galCount");

@@ -262,7 +262,7 @@ footer p {
 .gal-full .gal-count { position: absolute; left: 0; right: 0; bottom: 14px; margin: 0; color: #fff; text-shadow: 0 0 4px #000; pointer-events: none; }
 .gal-pseudo { position: fixed; inset: 0; z-index: 9999; width: 100%; height: 100%; }  /* fallback where the browser can't fullscreen a div (iPhone) */
 </style>
-</head>
+<script src="js/content.js"></script></head>
 
 <body>
 
@@ -313,7 +313,7 @@ footer p {
   </svg>
 </div>
 
-<p class="paragraph">Sonitus night (Punctum, 6. 10. 2018),<br>Záznamy z RRC koncertu (2019),<br> a Náš Venkov (ČT, 2019)</p>
+<p class="paragraph" data-c="media.caption">Sonitus night (Punctum, 6. 10. 2018),<br>Záznamy z RRC koncertu (2019),<br> a Náš Venkov (ČT, 2019)</p>
 
 <h1 class="heading">Galerie</h1>
 
@@ -355,7 +355,7 @@ footer p {
     { id: "4F9txbmHgHo", title: "Náš venkov (ČT, 2019)",                thumb: "" }
   ];
 
-  var STATIC_MS = 350;   // length of the TV noise when switching video, in milliseconds; 0 = off
+  if (window.RRC && RRC.content.media && RRC.content.media.videos) { CHANNELS = RRC.content.media.videos.map(function (v, i) { var o = CHANNELS[i] || {}; return { id: RRC.ytId(v.id) || o.id || "", title: v.title || o.title || "", thumb: (v.thumb || o.thumb || "").replace(/^\/+/, "") }; }); } var STATIC_MS = 350;   // length of the TV noise when switching video, in milliseconds; 0 = off
   /* ========================  END OF THE PART TO EDIT  ======================== */
 
 
@@ -491,7 +491,7 @@ footer p {
   ];
   /* ========================  END OF THE PART TO EDIT  ======================== */
 
-  var gal = document.getElementById("gal");
+  if (window.RRC && RRC.content.media && RRC.content.media.photos) { PHOTOS = RRC.photos(RRC.content.media.photos); } var gal = document.getElementById("gal");
   var view = gal.querySelector(".gal-view");
   var track = document.getElementById("galTrack");
   var count = document.getElementById("galCount");

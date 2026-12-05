@@ -1,0 +1,37 @@
+{
+  "videos": [
+    {
+      "title": "Sonitus night (Punctum, 6. 10. 2018)",
+      "id": "ZnCw_C2TgVs",
+      "thumb": ""
+    },
+    {
+      "title": "Záznamy z RRC koncertu (2019)",
+      "id": "IqpimrO5pGo",
+      "thumb": ""
+    },
+    {
+      "title": "Náš venkov (ČT, 2019)",
+      "id": "4F9txbmHgHo",
+      "thumb": ""
+    }
+  ],
+  "caption": "Sonitus night (Punctum, 6. 10. 2018),\nZáznamy z RRC koncertu (2019),\na Náš Venkov (ČT, 2019)",
+  "photos": [
+    {
+      "image": "press-foto/pic-3489.jpg"
+    },
+    {
+      "image": "press-foto/pic-3514.jpg"
+    },
+    {
+      "image": "press-foto/pic-3542.jpg"
+    },
+    {
+      "image": "press-foto/pic-3526.jpg"
+    },
+    {
+      "image": "press-foto/pic-3495.jpg"
+    }
+  ]
+}

@@ -1,0 +1,123 @@
+backend:
+  name: github
+  repo: romanradkoviccollective/romanradkoviccollective.github.io
+  branch: main
+  # Remove the # at the start of the next line AFTER the login service for the client is set up (step 3 of the guide):
+  # base_url: https://sveltia-cms-auth.TVOJE-JMENO.workers.dev
+
+site_url: https://romanradkoviccollective.github.io
+display_url: https://romanradkoviccollective.github.io
+
+# photos uploaded through the editor go to the folder "uploads"
+media_folder: uploads
+public_folder: uploads
+
+# photos are converted to WebP and shrunk to 1920 px before upload (smaller files, faster site).
+# If the editor ever complains about this block, delete these 8 lines.
+media_libraries:
+  default:
+    config:
+      transformations:
+        raster_image:
+          format: webp
+          quality: 85
+          width: 1920
+          height: 1920
+
+collections:
+  - name: stranky
+    label: Obsah webu
+    files:
+
+      - name: media
+        label: Média (videa a press fotky)
+        file: content/media.json
+        fields:
+          - label: Videa (přesně 3, odpovídají tlačítkům 1 až 3 na ovladači)
+            name: videos
+            widget: list
+            min: 3
+            max: 3
+            summary: "{{fields.title}}"
+            fields:
+              - { label: Název, name: title, widget: string }
+              - { label: Odkaz nebo ID z YouTube, name: id, widget: string, required: false, hint: "Vlož celý odkaz na video (youtube.com/watch?v=... nebo youtu.be/...). Video musí být na YouTube Neveřejné nebo Veřejné, ne Soukromé." }
+              - { label: Náhledový obrázek (volitelné), name: thumb, widget: image, required: false, hint: "Obrázek 16:9, zobrazí se na televizi před spuštěním videa." }
+          - { label: Popisek pod televizí, name: caption, widget: text, hint: "Každý řádek se zobrazí na novém řádku." }
+          - label: Press fotky v galerii
+            name: photos
+            widget: list
+            summary: "{{fields.image}}"
+            fields:
+              - { label: Fotka, name: image, widget: image }
+
+      - name: onas
+        label: O nás
+        file: content/onas.json
+        fields:
+          - { label: Úvodní text, name: intro, widget: text }
+          - label: Fotky v galerii
+            name: photos
+            widget: list
+            summary: "{{fields.image}}"
+            fields:
+              - { label: Fotka, name: image, widget: image }
+          - { label: Text pod galerií, name: body, widget: text, hint: "Odstavce odděl prázdným řádkem." }
+
+      - name: hudba
+        label: Hudba
+        file: content/hudba.json
+        fields:
+          - { label: Odkaz na Bandcamp, name: bandcamp_url, widget: string, hint: "Celý odkaz včetně https://" }
+          - { label: Nadpis alba Televize, name: televize_title, widget: string }
+          - label: Text k albu Televize
+            name: televize
+            widget: object
+            fields:
+              - { label: Text, name: text, widget: text, hint: "Odstavce odděl prázdným řádkem." }
+              - { label: Zdroj (autor, médium), name: source, widget: string, required: false }
+          - label: Recenze SquidCo
+            name: squidco
+            widget: object
+            fields:
+              - { label: Text, name: text, widget: text }
+              - { label: Zdroj, name: source, widget: string, required: false }
+          - label: Recenze Sklep
+            name: sklep
+            widget: object
+            fields:
+              - { label: Text, name: text, widget: text, hint: "Odstavce odděl prázdným řádkem." }
+              - { label: Zdroj, name: source, widget: string, required: false }
+          - { label: Nadpis alba Zlaté hity, name: zlatehity_title, widget: string }
+          - label: Text k albu Zlaté hity
+            name: zlatehity
+            widget: object
+            fields:
+              - { label: Text, name: text, widget: text, hint: "Odstavce odděl prázdným řádkem." }
+              - { label: Zdroj, name: source, widget: string, required: false }
+          - label: Recenze A2
+            name: a2
+            widget: object
+            fields:
+              - { label: Text, name: text, widget: text, hint: "Odstavce odděl prázdným řádkem." }
+              - { label: Zdroj, name: source, widget: string, required: false }
+
+      - name: kontakt
+        label: Kontakt
+        file: content/kontakt.json
+        fields:
+          - { label: Úvodní věta, name: intro, widget: string }
+          - { label: E-mail, name: email, widget: string }
+          - { label: Telefon, name: phone, widget: string, required: false, hint: "Nechej prázdné, pokud se nemá zobrazit." }
+          - { label: Adresa, name: address, widget: text, required: false, hint: "Každý řádek se zobrazí na novém řádku. Nechej prázdné, pokud se nemá zobrazit." }
+          - { label: Nadpis Support, name: support_title, widget: string }
+          - { label: Text Support, name: support_text, widget: text, hint: "Odstavce odděl prázdným řádkem." }
+
+      - name: site
+        label: Patička (odkazy)
+        file: content/site.json
+        fields:
+          - { label: Text v patičce, name: copyright, widget: string }
+          - { label: Odkaz na Facebook, name: facebook, widget: string }
+          - { label: Odkaz na Bandcamp, name: bandcamp, widget: string }
+          - { label: Odkaz na Instagram, name: instagram, widget: string }
