@@ -2,8 +2,8 @@ backend:
   name: github
   repo: romanradkoviccollective/romanradkoviccollective.github.io
   branch: main
-  # Remove the # at the start of the next line AFTER the login service for the client is set up (step 3 of the guide):
-  # base_url: https://sveltia-cms-auth.TVOJE-JMENO.workers.dev
+  auth_type: additions
+  base_url: https://sveltia-cms-additions.rrcwebsprava.workers.dev
 
 site_url: https://romanradkoviccollective.github.io
 display_url: https://romanradkoviccollective.github.io
